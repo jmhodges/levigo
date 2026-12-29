@@ -1,7 +1,7 @@
 all: test
 
 LEVELDB_VERSION ?= v1.18
-SNAPPY_VERSION ?= 1.1.7
+SNAPPY_VERSION ?= 1.3.1
 
 export CFLAGS ?= -I$(PWD)/root/snappy-$(SNAPPY_VERSION)/include
 export CXXFLAGS ?= -I$(PWD)/root/snappy-$(SNAPPY_VERSION) -I$(PWD)/root/snappy-$(SNAPPY_VERSION)/build
@@ -37,7 +37,7 @@ root/snappy-$(SNAPPY_VERSION): archives/snappy-$(SNAPPY_VERSION).tar.gz root
 	tar xzvf archives/snappy-$(SNAPPY_VERSION).tar.gz -C root
 
 root/snappy-$(SNAPPY_VERSION)/STAMP: root/snappy-$(SNAPPY_VERSION)
-	mkdir -p root/snappy-$(SNAPPY_VERSION)/build && cd root/snappy-$(SNAPPY_VERSION)/build && cmake -DBUILD_SHARED_LIBS=ON -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_INSTALL_PREFIX:PATH=$(pwd) ../ && make
+	mkdir -p root/snappy-$(SNAPPY_VERSION)/build && cd root/snappy-$(SNAPPY_VERSION)/build && cmake -DBUILD_SHARED_LIBS=ON -DSNAPPY_BUILD_TESTS=OFF -DSNAPPY_BUILD_BENCHMARKS=OFF -DCMAKE_INSTALL_PREFIX:PATH=$(pwd) ../ && make
 	touch $@
 
 test: levigo
