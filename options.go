@@ -134,6 +134,16 @@ func (o *Options) SetBlockSize(s int) {
 	C.leveldb_options_set_block_size(o.Opt, C.size_t(s))
 }
 
+// SetMaxFileSize sets the amount of data LevelDB writes to a table file before
+// switching to a new one.
+//
+// The default is 2MB. Larger files mean fewer of them, but make compactions
+// longer. Most clients should leave this parameter alone. See the LevelDB
+// documentation for details.
+func (o *Options) SetMaxFileSize(s int) {
+	C.leveldb_options_set_max_file_size(o.Opt, C.size_t(s))
+}
+
 // SetBlockRestartInterval is the number of keys between restarts points for
 // delta encoding keys.
 //
