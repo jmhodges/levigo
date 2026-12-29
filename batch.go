@@ -56,8 +56,11 @@ func (w *WriteBatch) Put(key, value []byte) {
 // The key byte slice may be reused safely. Delete takes a copy of
 // them before returning.
 func (w *WriteBatch) Delete(key []byte) {
-	C.leveldb_writebatch_delete(w.wbatch,
-		(*C.char)(unsafe.Pointer(&key[0])), C.size_t(len(key)))
+	var k *C.char
+	if len(key) != 0 {
+		k = (*C.char)(unsafe.Pointer(&key[0]))
+	}
+	C.leveldb_writebatch_delete(w.wbatch, k, C.size_t(len(key)))
 }
 
 // Clear removes all the enqueued Put and Deletes in the WriteBatch.

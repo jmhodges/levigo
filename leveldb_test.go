@@ -268,7 +268,17 @@ func TestNilSlicesInDb(t *testing.T) {
 	if err != nil {
 		t.Errorf("empty slice key Delete errored: %v", err)
 	}
-
+	for _, key := range [][]byte{{}, nil} {
+		wb := NewWriteBatch()
+		wb.Put(key, []byte("value"))
+		wb.Delete(key)
+		err := db.Write(wo, wb)
+		wb.Close()
+		if err != nil {
+			t.Fatalf("batch delete of %v failed: %v", key, err)
+		}
+		CheckGet(t, "after batch delete of empty key", db, ro, key, nil)
+	}
 }
 
 func TestIterationValidityLimits(t *testing.T) {
