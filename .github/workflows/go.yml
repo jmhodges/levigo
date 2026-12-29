@@ -14,17 +14,14 @@ jobs:
     steps:
 
       - name: Check out code into the Go module directory
-        uses: actions/checkout@v1
-
-      - name: Read Go versions
-        run: echo "##[set-output name=go_version;]$(cat .github/versions/go)"
-        id: go_versions
+        uses: actions/checkout@v7
 
       - name: Set up Go
-        uses: actions/setup-go@v1
+        uses: actions/setup-go@v7
         with:
-          go-version: ${{ steps.go_versions.outputs.go_version }}
-          id: go
+          go-version-file: .github/versions/go
+          # levigo has no module dependencies to cache.
+          cache: false
 
       - name: Build and test
         run: cd .travis && make
