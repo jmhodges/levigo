@@ -15,6 +15,10 @@ You'll need [LevelDB](https://github.com/google/leveldb) installed on your
 machine. Either a shared or a static library will do. LevelDB's CMake build
 makes a static one unless you pass it `-DBUILD_SHARED_LIBS=ON`.
 
+If you use a static library with `-buildmode=c-shared` or `-buildmode=plugin`,
+build LevelDB (and snappy, if you use it) with
+`-DCMAKE_POSITION_INDEPENDENT_CODE=ON`.
+
 The minimum version of LevelDB required is currently 1.21. If you require the
 use of an older version of LevelDB, see the [fork of levigo for LevelDB
 1.4](https://github.com/jmhodges/levigo_leveldb_1.4). Prefer putting in the
