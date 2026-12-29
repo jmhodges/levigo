@@ -63,6 +63,12 @@ func (w *WriteBatch) Delete(key []byte) {
 	C.leveldb_writebatch_delete(w.wbatch, k, C.size_t(len(key)))
 }
 
+// Append adds the Puts and Deletes in src to the end of the WriteBatch, in
+// order. src is not changed and may be reused or closed afterwards.
+func (w *WriteBatch) Append(src *WriteBatch) {
+	C.leveldb_writebatch_append(w.wbatch, src.wbatch)
+}
+
 // Clear removes all the enqueued Put and Deletes in the WriteBatch.
 func (w *WriteBatch) Clear() {
 	C.leveldb_writebatch_clear(w.wbatch)

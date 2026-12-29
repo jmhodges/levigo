@@ -421,3 +421,89 @@ func tempDir(t *testing.T) string {
 	deleteDBDirectory(t, path)
 	return path
 }
+
+func TestWriteBatchAppend(t *testing.T) {
+	dbname := tempDir(t)
+	defer deleteDBDirectory(t, dbname)
+	options := NewOptions()
+	defer options.Close()
+	options.SetCreateIfMissing(true)
+	ro := NewReadOptions()
+	defer ro.Close()
+	wo := NewWriteOptions()
+	defer wo.Close()
+	db, err := Open(dbname, options)
+	if err != nil {
+		t.Fatalf("Open failed: %v", err)
+	}
+	defer db.Close()
+
+	dst := NewWriteBatch()
+	defer dst.Close()
+	dst.Put([]byte("kept"), []byte("dst"))
+	dst.Put([]byte("overwritten"), []byte("dst"))
+	dst.Put([]byte("deleted"), []byte("dst"))
+
+	src := NewWriteBatch()
+	src.Put([]byte("overwritten"), []byte("src"))
+	src.Delete([]byte("deleted"))
+	src.Put([]byte("added"), []byte("src"))
+	dst.Append(src)
+	// dst must not depend on src after Append returns.
+	src.Clear()
+	src.Close()
+
+	if err := db.Write(wo, dst); err != nil {
+		t.Fatalf("Write failed: %v", err)
+	}
+	CheckGet(t, "after Append", db, ro, []byte("kept"), []byte("dst"))
+	CheckGet(t, "after Append", db, ro, []byte("overwritten"), []byte("src"))
+	CheckGet(t, "after Append", db, ro, []byte("deleted"), nil)
+	CheckGet(t, "after Append", db, ro, []byte("added"), []byte("src"))
+}
+
+func TestSetMaxFileSize(t *testing.T) {
+	// The same data should be split into more table files when the maximum
+	// size is smaller.
+	small := countTableFiles(t, 1<<20)
+	large := countTableFiles(t, 64<<20)
+	if small <= large {
+		t.Errorf("got %d table files with a 1MB max file size and %d with 64MB, want more with 1MB", small, large)
+	}
+}
+
+// countTableFiles returns how many table files LevelDB compacts 8MB of data
+// into with the given maximum file size.
+func countTableFiles(t *testing.T, maxFileSize int) int {
+	dbname := tempDir(t)
+	defer deleteDBDirectory(t, dbname)
+	options := NewOptions()
+	defer options.Close()
+	options.SetCreateIfMissing(true)
+	options.SetCompression(NoCompression)
+	options.SetMaxFileSize(maxFileSize)
+	wo := NewWriteOptions()
+	defer wo.Close()
+	db, err := Open(dbname, options)
+	if err != nil {
+		t.Fatalf("Open failed: %v", err)
+	}
+	defer db.Close()
+
+	value := make([]byte, 1<<10)
+	// Write every key twice so that the compaction has tables to merge.
+	for pass := 0; pass < 2; pass++ {
+		for i := 0; i < 8<<10; i++ {
+			if err := db.Put(wo, []byte(fmt.Sprintf("k%08d", i)), value); err != nil {
+				t.Fatalf("Put failed: %v", err)
+			}
+		}
+	}
+	db.CompactRange(Range{})
+
+	files, err := filepath.Glob(filepath.Join(dbname, "*.ldb"))
+	if err != nil {
+		t.Fatalf("Glob failed: %v", err)
+	}
+	return len(files)
+}
