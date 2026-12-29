@@ -125,7 +125,11 @@ func (it *Iterator) SeekToLast() {
 //
 // This method is safe to call when Valid returns false.
 func (it *Iterator) Seek(key []byte) {
-	C.leveldb_iter_seek(it.Iter, (*C.char)(unsafe.Pointer(&key[0])), C.size_t(len(key)))
+	var k *C.char
+	if len(key) != 0 {
+		k = (*C.char)(unsafe.Pointer(&key[0]))
+	}
+	C.leveldb_iter_seek(it.Iter, k, C.size_t(len(key)))
 }
 
 // GetError returns an IteratorError from LevelDB if it had one during

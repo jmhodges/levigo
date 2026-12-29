@@ -288,6 +288,9 @@ func (db *DB) NewIterator(ro *ReadOptions) *Iterator {
 // The keys counted will begin at Range.Start and end on the key before
 // Range.Limit.
 func (db *DB) GetApproximateSizes(ranges []Range) []uint64 {
+	if len(ranges) == 0 {
+		return nil
+	}
 	starts := make([]*C.char, len(ranges))
 	limits := make([]*C.char, len(ranges))
 	startLens := make([]C.size_t, len(ranges))
