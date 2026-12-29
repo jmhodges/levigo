@@ -55,7 +55,7 @@ An example of writing your own Comparator can be found in
 
 ## Status
 
-Build: [![Build Status](https://travis-ci.org/jmhodges/levigo.svg)](https://travis-ci.org/jmhodges/levigo)
+Build: [![Build Status](https://github.com/jmhodges/levigo/actions/workflows/go.yml/badge.svg?branch=master)](https://github.com/jmhodges/levigo/actions/workflows/go.yml)
 
 Documentation: [![GoDoc](https://godoc.org/github.com/jmhodges/levigo?status.svg)](https://godoc.org/github.com/jmhodges/levigo)
 

@@ -24,4 +24,4 @@ jobs:
           cache: false
 
       - name: Build and test
-        run: cd .travis && make
+        run: cd ci && make
