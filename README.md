@@ -11,21 +11,21 @@ Questions answered at `golang-nuts@googlegroups.com`.
 
 ## Building
 
-You'll need the shared library build of
-[LevelDB](http://code.google.com/p/leveldb/) installed on your machine. The
-current LevelDB will build it by default.
+You'll need [LevelDB](https://github.com/google/leveldb) installed on your
+machine. Either a shared or a static library will do. LevelDB's CMake build
+makes a static one unless you pass it `-DBUILD_SHARED_LIBS=ON`.
 
-The minimum version of LevelDB required is currently 1.7. If you require the
+The minimum version of LevelDB required is currently 1.21. If you require the
 use of an older version of LevelDB, see the [fork of levigo for LevelDB
 1.4](https://github.com/jmhodges/levigo_leveldb_1.4). Prefer putting in the
 work to be up to date as LevelDB moves very quickly.
 
-Now, if you build LevelDB and put the shared library and headers in one of the
+Now, if you build LevelDB and put the library and headers in one of the
 standard places for your OS, you'll be able to simply run:
 
     go get github.com/jmhodges/levigo
 
-But, suppose you put the shared LevelDB library somewhere weird like
+But, suppose you put the LevelDB library somewhere weird like
 /path/to/lib and the headers were installed in /path/to/include. To install
 levigo remotely, you'll run:
 
