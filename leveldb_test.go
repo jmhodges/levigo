@@ -281,6 +281,60 @@ func TestNilSlicesInDb(t *testing.T) {
 	}
 }
 
+func TestIteratorSeekEmptyKey(t *testing.T) {
+	dbname := tempDir(t)
+	defer deleteDBDirectory(t, dbname)
+	options := NewOptions()
+	defer options.Close()
+	options.SetCreateIfMissing(true)
+	db, err := Open(dbname, options)
+	if err != nil {
+		t.Fatalf("Database could not be opened: %v", err)
+	}
+	defer db.Close()
+
+	wo := NewWriteOptions()
+	defer wo.Close()
+	for _, k := range []string{"a", "b"} {
+		if err := db.Put(wo, []byte(k), []byte("value-"+k)); err != nil {
+			t.Fatalf("Put of %q failed: %v", k, err)
+		}
+	}
+
+	ro := NewReadOptions()
+	defer ro.Close()
+	it := db.NewIterator(ro)
+	defer it.Close()
+	for _, key := range [][]byte{nil, {}} {
+		// Start from the end so that a Seek that does nothing is caught.
+		it.SeekToLast()
+		it.Seek(key)
+		if !it.Valid() {
+			t.Fatalf("Seek(%#v) left the iterator invalid: %v", key, it.GetError())
+		}
+		CheckIter(t, it, []byte("a"), []byte("value-a"))
+	}
+}
+
+func TestGetApproximateSizesNoRanges(t *testing.T) {
+	dbname := tempDir(t)
+	defer deleteDBDirectory(t, dbname)
+	options := NewOptions()
+	defer options.Close()
+	options.SetCreateIfMissing(true)
+	db, err := Open(dbname, options)
+	if err != nil {
+		t.Fatalf("Database could not be opened: %v", err)
+	}
+	defer db.Close()
+
+	for _, ranges := range [][]Range{nil, {}} {
+		if sizes := db.GetApproximateSizes(ranges); len(sizes) != 0 {
+			t.Errorf("GetApproximateSizes(%#v) should return no sizes, got %v", ranges, sizes)
+		}
+	}
+}
+
 func TestIterationValidityLimits(t *testing.T) {
 	dbname := tempDir(t)
 	defer deleteDBDirectory(t, dbname)
